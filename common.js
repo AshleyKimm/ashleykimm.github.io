@@ -162,6 +162,14 @@ function buildDemos(repos = [], pinned = []) {
         (rankIn(pinned, a.repo || "") - rankIn(pinned, b.repo || "") || 0) ||   // pinned projects first
         (a.order - b.order || 0) ||                                             // then arcade.js order
         pushed(b) - pushed(a));                                                 // then recently updated
+    // "after" in arcade.js: move a demo to just below another one (if that one is in the arcade)
+    demos.filter(d => d.after).forEach(d => {
+        const target = String(d.after).toLowerCase();
+        if (target === String(d.repo || "").toLowerCase()) return;
+        demos.splice(demos.indexOf(d), 1);
+        const at = demos.findIndex(x => String(x.repo || "").toLowerCase() === target);
+        demos.splice(at === -1 ? demos.length : at + 1, 0, d);
+    });
     // Unique ids (demo-minesweeper-qt, ...) used by "Play demo" to scroll to the right game
     const seen = {};
     demos.forEach(d => {

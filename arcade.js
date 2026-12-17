@@ -20,11 +20,18 @@
 //   wide:        (optional) true = widget takes the full width of the page.
 //   aspect:      (optional) Shape of the demo area, like "4 / 3". Default is "16 / 9".
 //                Games hosted on this site resize to fit automatically.
+//   after:       (optional) Repo name of another demo: this one is shown right below it.
 //   type:        (optional) Normally worked out from the url. Set to "link" if the site
 //                doesn't allow being shown inside another page; the widget then opens it in a new tab.
 //
 // Order on the page: pinned projects first, then this list's order, then most recently updated.
+// A demo with "after" is then moved to just below the one it names.
 window.ARCADE = [
+    {
+        repo: "pricelens",
+        after: "chicken-adventure",   // shown below Chicken Adventure
+        aspect: "16 / 10"             // a window that scrolls inside, instead of the whole page's height
+    },
     // {
     //     repo: "hand-detection",
     //     title: "Hand Detection",
