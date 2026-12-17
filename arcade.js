@@ -29,6 +29,7 @@
 window.ARCADE = [
     {
         repo: "pricelens",
+        title: "Cooks",                 // the app's name (the repo is still called pricelens)
         after: "chicken-adventure",   // shown below Chicken Adventure
         aspect: "16 / 10"             // a window that scrolls inside, instead of the whole page's height
     },
