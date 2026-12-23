@@ -28,10 +28,19 @@
 // A demo with "after" is then moved to just below the one it names.
 window.ARCADE = [
     {
-        repo: "pricelens",
-        title: "Cooks",                 // the app's name (the repo is still called pricelens)
+        repo: "cooks",
+        title: "Cooks",
+        url: "https://ashleykimm.github.io/cooks/",
         after: "chicken-adventure",   // shown below Chicken Adventure
         aspect: "16 / 10"             // a window that scrolls inside, instead of the whole page's height
+    },
+    {
+        repo: "cooks",                // a second widget for the same project
+        title: "Food Type Quiz",
+        url: "https://ashleykimm.github.io/cooks/food-type/",
+        description: "12 quick questions, 4 letters, 16 food types. Part of Cooks.",
+        after: "cooks",               // right below the Cooks widget
+        aspect: "4 / 5"
     },
     // {
     //     repo: "hand-detection",

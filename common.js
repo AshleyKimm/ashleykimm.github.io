@@ -165,9 +165,11 @@ function buildDemos(repos = [], pinned = []) {
     // "after" in arcade.js: move a demo to just below another one (if that one is in the arcade)
     demos.filter(d => d.after).forEach(d => {
         const target = String(d.after).toLowerCase();
-        if (target === String(d.repo || "").toLowerCase()) return;
+        const isTarget = x => x !== d && String(x.repo || "").toLowerCase() === target;
+        if (!demos.some(isTarget)) return;       // nothing to sit under (or only itself)
         demos.splice(demos.indexOf(d), 1);
-        const at = demos.findIndex(x => String(x.repo || "").toLowerCase() === target);
+        // below the last demo of that repo, so a second widget of the same project follows the first
+        const at = demos.map(isTarget).lastIndexOf(true);
         demos.splice(at === -1 ? demos.length : at + 1, 0, d);
     });
     // Unique ids (demo-minesweeper-qt, ...) used by "Play demo" to scroll to the right game
