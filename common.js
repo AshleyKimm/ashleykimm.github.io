@@ -294,6 +294,18 @@ function jumpToPending() {
     setTimeout(birds, 2000 + Math.random() * 3000);
 })();
 
+/* ---------- Falling snow (drawn and animated in style.css) ---------- */
+(() => {
+    const clouds = document.querySelectorAll(".hero .cloud");
+    if (SEASON !== "winter" || !clouds.length) return;   // set in season.js
+    const snow = document.createElement("div");
+    snow.className = "snow";
+    snow.setAttribute("aria-hidden", "true");
+    snow.innerHTML = "<i></i><i></i><i></i>";
+    // In front of the sky and clouds; behind Ashley, her speech bubble, the signs and the ground
+    clouds[clouds.length - 1].after(snow);
+})();
+
 /* ---------- Bottom HUD: "Let's connect!" socials + the inventory hotbar (site navigation) ---------- */
 const REDUCE_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SLOTS = [
@@ -483,11 +495,17 @@ function goTo(page) {
     const typed = $("bubble-text");
     const clickMe = $("click-me"), more = $("bubble-more"), moreText = $("bubble-more-text");
     const scene = document.querySelector(".home-scene");
-    const FRAMES = {
+    // Which set of drawings to use is set in season.js
+    const FRAMES = SEASON === "winter" ? {
+        front: "images/winter/front.png",
+        left: ["images/winter/walk-left-1.png", "images/winter/stand-left.png", "images/winter/walk-left-2.png", "images/winter/stand-left.png"],
+        right: ["images/winter/walk-right-1.png", "images/winter/stand-right.png", "images/winter/walk-right-2.png", "images/winter/stand-right.png"]
+    } : {
         front: "images/avatar-full_body.png",
         left: ["images/walk-left-1.png", "images/stand-left_1.png", "images/walk-left-2.png", "images/stand-left_1.png"],
         right: ["images/walk-right-1.png", "images/stand-right_1.png", "images/walk-right-2.png", "images/stand-right_1.png"]
     };
+    img.src = FRAMES.front;
     [FRAMES.front, ...FRAMES.left, ...FRAMES.right].forEach(src => { new Image().src = src; });  // preload: no flicker
 
     // The bubble's tail: a little pixel wedge pointing at her (o = outline, p = bubble paper)
@@ -598,7 +616,7 @@ function goTo(page) {
     addEventListener("keyup", e => { const dir = KEYS[e.code]; if (dir) held[dir] = false; });
     addEventListener("blur", () => { held.left = held.right = false; });
 
-    // Hop while the mouse is over her (she doesn't take clicks, so this checks the position)
+    // Is the mouse over her? (She doesn't take clicks, so this checks the position)
     let mouse = null;
     addEventListener("pointermove", e => { mouse = e.pointerType === "mouse" ? { x: e.clientX, y: e.clientY } : null; }, { passive: true });
     document.addEventListener("pointerleave", () => { mouse = null; });
@@ -637,7 +655,6 @@ function goTo(page) {
         el.style.transform = `translateX(${Math.round(x)}px)`;
         placeBubble();
         const hovering = overAvatar();
-        el.classList.toggle("hop", hovering);
         scene.style.cursor = hovering && mode === "player" && !told ? "pointer" : "";  // she's clickable
         requestAnimationFrame(tick);
     }
