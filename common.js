@@ -659,15 +659,30 @@ function goTo(page) {
         pet.feeling = names[Math.floor(Math.random() * names.length)];
         pet.emote.dataset.feeling = pet.feeling;
         pet.emote.innerHTML = emoteSvg(EMOTES[pet.feeling].icon);     // a new picture restarts the pop
+        pet.clock = 0;                                               // stops preening to look at you
         pet.look = EMOTES[pet.feeling].face;
         clearTimeout(pet.emoteTimer);
         pet.emoteTimer = setTimeout(() => { pet.emote.innerHTML = ""; pet.look = 0; }, 1200);
     });
 
+    // Standing around for a while, it preens: [frame, seconds]. It looks round, tucks its head into its
+    // feathers and nibbles, tidies its chest, then gives itself a little shake.
+    const nibble = (a, b, times) => Array.from({ length: times * 2 }, (_, i) => [i % 2 ? b : a, 0.13]);
+    const PREEN = [[15, 0.45], ...nibble(16, 17, 5), [15, 0.35], ...nibble(16, 17, 4), [18, 0.4], ...nibble(19, 18, 5), [18, 0.3]];
+    const PREEN_TIME = PREEN.reduce((sum, [, s]) => sum + s, 0), SHAKE_TIME = 0.45;
+    const PREEN_AFTER = 7, PREEN_EVERY = 18;    // seconds standing before the first time, and from one time to the next
+    function preening(t) {
+        t = t % PREEN_EVERY - PREEN_AFTER;
+        if (t < 0 || t >= PREEN_TIME + SHAKE_TIME) return null;
+        if (t >= PREEN_TIME) return { frame: 0, shake: Math.floor(t / 0.05) % 2 ? 2 : -2 };
+        for (const [frame, s] of PREEN) { if (t < s) return { frame, shake: 0 }; t -= s; }
+        return null;
+    }
+
     function movePet(dt) {
         if (mode === "waiting") return;
         if (pet.x === null) pet.x = width() + 60;              // comes in from the right, behind her
-        const her = x + W() / 2, gap = W() * 0.37;      // standing right beside her
+        const her = x + W() / 2, gap = W() * 0.34;      // standing right beside her
         const half = pet.el.offsetWidth / 2, fits = v => v >= half - 8 && v <= width() - half + 8;
         const near = pet.x <= her ? -1 : 1;                   // the side of her it's on now
         const heading = walking === "left" ? -1 : walking === "right" ? 1 : 0;
@@ -702,11 +717,12 @@ function goTo(page) {
         if (pet.y < 0.5) pet.y = 0;
 
         const idleAt = pet.clock % 5;                         // standing: glances around now and then
-        const f = pet.mode === "fly" ? PET.fly[Math.floor(pet.clock / 0.06) % PET.fly.length]
+        const preen = pet.mode === "idle" && !pet.look && !REDUCE_MOTION ? preening(pet.clock) : null;
+        const f = preen ? preen.frame : pet.mode === "fly" ? PET.fly[Math.floor(pet.clock / 0.06) % PET.fly.length]
             : pet.mode === "walk" ? PET.walk[Math.floor(pet.clock / 0.07) % PET.walk.length]
             : PET.idle[idleAt < 2.5 || pet.look || REDUCE_MOTION ? 0 : idleAt < 3 ? 1 : idleAt < 4.5 ? 2 : 1];
-        pet.el.style.backgroundPosition = `${f / 14 * 100}% ${pet.look / 6 * 100}%`;   // 15 frames across, 7 faces down
-        pet.el.style.transform = `translate(${Math.round(pet.x - half)}px, ${-Math.round(pet.y)}px) scaleX(${pet.face})`;
+        pet.el.style.backgroundPosition = `${f / 19 * 100}% ${pet.look / 6 * 100}%`;   // 20 frames across, 7 faces down
+        pet.el.style.transform = `translate(${Math.round(pet.x - half) + (preen ? preen.shake : 0)}px, ${-Math.round(pet.y)}px) scaleX(${pet.face})`;
         // The icon sits beside the crest, on the side away from her; the rays point outward either way
         pet.emote.style.transform = `translate(${Math.round(pet.x - half - pet.face * half * 0.65)}px, ${-Math.round(pet.y)}px)` +
             (EMOTES[pet.feeling]?.icon === RAYS ? ` scaleX(${pet.face})` : "");
