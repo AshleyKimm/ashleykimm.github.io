@@ -10,6 +10,28 @@ avatar by [avatarsinpixels.com](https://www.avatarsinpixels.com/)
 
 Snapshots of how the site looked over time, newest first. Each update only shows what changed.
 
+### 2026-12-25 — Winter, and a pet cockatiel
+
+Snow falls on every page, the ground is covered, and I got a scarf and boots.
+
+![Winter avatar frames: facing forward, then standing and walking frames for each direction](images/winter/preview.png)
+
+| Home (day) | Home (night) |
+| --- | --- |
+| ![Snowy home page by day](screenshots/2026-12-25/home-day.png) | ![Snowy home page at night](screenshots/2026-12-25/home-night.png) |
+
+| Experience | Phone |
+| --- | --- |
+| ![Experience page with snowy ground](screenshots/2026-12-25/experience.png) | <img src="screenshots/2026-12-25/phone-home.png" alt="Snowy home page on a phone" width="260"> |
+
+A cockatiel now follows me around. It preens when we stand still for a while, and shows a random emotion when you click it.
+
+![The cockatiel following the avatar, reacting to clicks, and preening](screenshots/2026-12-25/cockatiel.gif)
+
+![Cockatiel poses: standing, walking, flying and preening, then its faces](images/bird/preview.png)
+
+To switch between the winter and original looks, change `SEASON` in [season.js](season.js).
+
 ### 2026-11-22 (later) — Click! to learn more about me
 
 | Click! | After clicking |
