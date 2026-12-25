@@ -148,6 +148,30 @@ h1, h2, h3 { font-weight: normal; margin: 0; line-height: 1.1; }
 .walker img { display: block; width: 100%; height: 100%; image-rendering: pixelated; user-select: none; }
 @media (max-width: 560px) { .walker { width: 150px; height: 150px; bottom: 125px; } }
 
+/* ---------- Home: the cockatiel that follows her (moved by common.js) ---------- */
+/* cockatiel.png has 15 frames across, 40x40 each: 3 standing, 6 walking, 6 flying. Each row down is the
+   same poses with another face (EMOTES in common.js). Shown at 2x (1.5x on phones).
+   z-index 1: she passes in front of it. */
+.pet {
+    position: absolute; left: 0; bottom: 130px; z-index: 1; width: 80px; height: 80px;
+    background: url("images/bird/cockatiel.png") 0 0 / 1500% 700% no-repeat;
+    image-rendering: pixelated; cursor: pointer; will-change: transform;
+    transform: translateX(-100px);   /* off screen until it flies in */
+}
+/* Click the bird: a feeling pops up over its head (drawn in common.js, in the same size pixels as the bird) */
+.emote {
+    --px: 2px; position: absolute; left: 0; bottom: 190px; z-index: 4; width: 80px;
+    display: flex; justify-content: center; pointer-events: none;
+}
+.emote svg {
+    display: block; width: calc(var(--w) * var(--px)); overflow: visible; animation: emote-pop .3s steps(3);
+}
+@keyframes emote-pop { from { transform: translateY(12px) scale(.3); } }
+@media (max-width: 560px) {
+    .pet { width: 60px; height: 60px; }
+    .emote { --px: 1.5px; bottom: 175px; width: 60px; }
+}
+
 /* ---------- Home: the speech bubble (common.js places it beside Ashley and types the text) ---------- */
 .bubble {
     position: absolute; left: 0; bottom: 242px; z-index: 3;

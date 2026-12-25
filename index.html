@@ -47,12 +47,15 @@
             <div class="cloud c4" aria-hidden="true"></div>
             <div class="cloud c5" aria-hidden="true"></div>
             <div class="cloud c6" aria-hidden="true"></div>
-            <!-- Ashley walks in, says hi in the bubble, then walks with the arrow keys or A / D (see common.js) -->
+            <!-- Ashley walks in, says hi in the bubble, then walks with the arrow keys or A / D.
+                 Her picture is set in common.js, to match the season (season.js) -->
             <div class="walker" id="walker">
-                <img src="images/avatar-full_body.png" alt="Pixel-art Ashley" width="250" height="250" draggable="false">
+                <img alt="Pixel-art Ashley" width="250" height="250" draggable="false">
                 <!-- Flashes above her head once she's said hi; clicking it (or her) tells more about me -->
                 <button class="click-me" id="click-me" type="button" aria-label="Tell me more about Ashley" hidden>click!</button>
             </div>
+            <!-- Ashley's cockatiel: follows her around (see common.js) -->
+            <div class="pet" id="pet" aria-hidden="true"></div>
             <div class="bubble" id="bubble" hidden>
                 <h1 class="bubble-text" aria-label="Hi, I'm Ashley!"><span id="bubble-text" data-text="Hi, I'm Ashley!" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></h1>
                 <!-- More about me: typed out below the greeting after a click. Edit the text in data-text (&#10; = new line). -->

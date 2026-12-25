@@ -629,6 +629,89 @@ function goTo(page) {
     // Clicking (or tapping) her also tells more, once she's said hi
     scene.addEventListener("click", e => { if (onAvatar(e.clientX, e.clientY)) tellMore(); });
 
+    // Her cockatiel. It flies in after her, lands beside her, then walks a step behind at her pace; if it
+    // ever falls too far back it flies to catch up. It never walks in front of her: when she
+    // heads toward it, it waits for her to pass, then follows.
+    const pet = { el: $("pet"), x: null, y: 130, mode: "fly", speed: 220, face: 1, clock: 0, look: 0 };   // x is its middle
+    const PET = { idle: [0, 1, 2], walk: [3, 4, 5, 6, 7, 8], fly: [9, 10, 11, 12, 13, 14], walkSpeed: SPEED, flySpeed: 300 };
+
+    // Click the bird and it shows a random feeling over its head (never the same one twice in a row)
+    // `face` is the row of cockatiel.png to use (0 is the usual face). Rays, "!" and "zZ" are the ones from the bird's drawing.
+    const RAYS = ["#e6b422", ".....#..", ".....##.", "##....#.", ".###...#", "...#....", "........", "####...."];
+    const EMOTES = {
+        happy: { face: 1, icon: RAYS },
+        sleepy: { face: 2, icon: ["#6f8ecb", "....######", ".......##.", "......##..", "####.##...", "..#.######", ".#........", "####......"] },
+        surprised: { face: 3, icon: ["#d14c3c", "###", "###", "###", "###", "###", "###", "...", "###", "###"] },
+        grumpy: { face: 4, icon: ["#d14c3c", "..#..#..", "..#..#..", "##....##", "........", "........", "##....##", "..#..#..", "..#..#.."] },
+        singing: { face: 5, icon: RAYS },
+        curious: { face: 6, icon: ["#6f8ecb", ".####.", "##..##", "....##", "...##.", "..##..", "..##..", "......", "..##..", "..##.."] }
+    };
+    const emoteSvg = ([color, ...rows]) => `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" style="--w:${rows[0].length}" fill="${color}" shape-rendering="crispEdges">` +
+        rows.map((row, y) => [...row].map((c, x) => c === "#" ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : "").join("")).join("") + "</svg>";
+    pet.emote = document.createElement("div");
+    pet.emote.className = "emote";
+    pet.emote.setAttribute("aria-hidden", "true");
+    pet.el.after(pet.emote);
+    pet.el.addEventListener("click", e => {
+        if (Math.abs(pet.x - x - W() / 2) < W() * 0.2) return;   // hidden behind her: that click is for her
+        e.stopPropagation();
+        const names = Object.keys(EMOTES).filter(n => n !== pet.feeling);
+        pet.feeling = names[Math.floor(Math.random() * names.length)];
+        pet.emote.dataset.feeling = pet.feeling;
+        pet.emote.innerHTML = emoteSvg(EMOTES[pet.feeling].icon);     // a new picture restarts the pop
+        pet.look = EMOTES[pet.feeling].face;
+        clearTimeout(pet.emoteTimer);
+        pet.emoteTimer = setTimeout(() => { pet.emote.innerHTML = ""; pet.look = 0; }, 1200);
+    });
+
+    function movePet(dt) {
+        if (mode === "waiting") return;
+        if (pet.x === null) pet.x = width() + 60;              // comes in from the right, behind her
+        const her = x + W() / 2, gap = W() * 0.37;      // standing right beside her
+        const half = pet.el.offsetWidth / 2, fits = v => v >= half - 8 && v <= width() - half + 8;
+        const near = pet.x <= her ? -1 : 1;                   // the side of her it's on now
+        const heading = walking === "left" ? -1 : walking === "right" ? 1 : 0;
+        let side = heading ? -heading : near;                // walking: its place is behind her
+        if (!heading && !fits(her + side * gap)) side = -side;   // no room at the edge of the screen: go around
+        const goal = her + side * gap;
+        if (REDUCE_MOTION) { pet.x = goal; pet.y = 0; pet.mode = "idle"; pet.face = -side; }
+        const away = goal - pet.x, dist = Math.abs(away);
+        const was = pet.mode;
+        const wait = heading && away * heading <= 0;         // she hasn't gone past it yet
+        if (pet.mode === "fly") {
+            if (dist < 2 && pet.y < 2) pet.mode = "idle";
+        } else if (wait) pet.mode = "idle";
+        else if (dist > 130) pet.mode = "fly";
+        else if (pet.mode === "idle") {
+            // Sets off a moment after she does (or once she walks past), then keeps her pace
+            if (dist > (walking ? 18 : 3)) pet.mode = "walk";
+        } else if (dist < 2) pet.mode = "idle";
+        if (pet.mode !== was) { pet.clock = 0; pet.speed = 60; }
+        pet.clock += dt;
+
+        if (pet.mode !== "idle") {
+            // Flying: picks up speed after take-off, then slows down as it comes in to land
+            pet.speed = Math.min(pet.speed + 500 * dt, PET.flySpeed, Math.max(80, dist * 2.6));
+            const step = Math.min(dist, (pet.mode === "fly" ? pet.speed : PET.walkSpeed) * dt);
+            pet.x += Math.sign(away) * step;
+            if (dist > 2) pet.face = Math.sign(away);
+        } else pet.face = -near;                              // looks toward her
+        // An easy curve up and back down, rather than straight lines
+        const height = pet.mode === "fly" ? Math.min(100, Math.max(0, dist - 12) * 0.6) : 0;
+        pet.y += (height - pet.y) * (1 - Math.exp(-6 * dt));
+        if (pet.y < 0.5) pet.y = 0;
+
+        const idleAt = pet.clock % 5;                         // standing: glances around now and then
+        const f = pet.mode === "fly" ? PET.fly[Math.floor(pet.clock / 0.06) % PET.fly.length]
+            : pet.mode === "walk" ? PET.walk[Math.floor(pet.clock / 0.07) % PET.walk.length]
+            : PET.idle[idleAt < 2.5 || pet.look || REDUCE_MOTION ? 0 : idleAt < 3 ? 1 : idleAt < 4.5 ? 2 : 1];
+        pet.el.style.backgroundPosition = `${f / 14 * 100}% ${pet.look / 6 * 100}%`;   // 15 frames across, 7 faces down
+        pet.el.style.transform = `translate(${Math.round(pet.x - half)}px, ${-Math.round(pet.y)}px) scaleX(${pet.face})`;
+        // The icon sits beside the crest, on the side away from her; the rays point outward either way
+        pet.emote.style.transform = `translate(${Math.round(pet.x - half - pet.face * half * 0.65)}px, ${-Math.round(pet.y)}px)` +
+            (EMOTES[pet.feeling]?.icon === RAYS ? ` scaleX(${pet.face})` : "");
+    }
+
     let walking = null, frame = 0, frameAt = 0, last = 0;
     function tick(t) {
         const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
@@ -654,6 +737,7 @@ function goTo(page) {
         x = Math.min(range(), Math.max(0, x));
         el.style.transform = `translateX(${Math.round(x)}px)`;
         placeBubble();
+        movePet(dt);
         const hovering = overAvatar();
         scene.style.cursor = hovering && mode === "player" && !told ? "pointer" : "";  // she's clickable
         requestAnimationFrame(tick);
