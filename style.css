@@ -140,12 +140,14 @@ h1, h2, h3 { font-weight: normal; margin: 0; line-height: 1.1; }
 
 /* ---------- Home: the avatar walking along the ground (moved by common.js) ---------- */
 /* The art is drawn in 5px blocks at 250px; 200px (desktop) and 150px (phones) keep every block whole.
-   It never blocks clicks. */
+   It never blocks clicks; common.js makes it hop once when she's clicked. */
 .walker {
     position: absolute; left: 0; bottom: 122px; z-index: 2; width: 200px; height: 200px;
     pointer-events: none; will-change: transform;
 }
 .walker img { display: block; width: 100%; height: 100%; image-rendering: pixelated; user-select: none; }
+.walker.hop img { animation: hop .5s steps(4); }
+@keyframes hop { 50% { transform: translateY(-16px); } }
 @media (max-width: 560px) { .walker { width: 150px; height: 150px; bottom: 125px; } }
 
 /* ---------- Home: the cockatiel that follows her (moved by common.js) ---------- */

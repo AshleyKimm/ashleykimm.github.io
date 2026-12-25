@@ -579,7 +579,14 @@ function goTo(page) {
         bubble.classList.add("typing-more");
         typeOut(moreText, text, 28, () => bubble.classList.remove("typing-more"));
     }
-    clickMe.addEventListener("click", e => { e.stopPropagation(); tellMore(); });
+    // One little hop each time she's clicked (the animation is in style.css)
+    function hop() {
+        if (mode !== "player") return;
+        el.classList.remove("hop");
+        void el.offsetWidth;          // so a click mid-hop starts a new one
+        el.classList.add("hop");
+    }
+    clickMe.addEventListener("click", e => { e.stopPropagation(); hop(); tellMore(); });
 
     function startIntro() {
         if (mode !== "waiting") return;
@@ -626,8 +633,8 @@ function goTo(page) {
                py > r.top + r.height * .12 && py < r.bottom - r.height * .06;
     };
     const overAvatar = () => !!mouse && onAvatar(mouse.x, mouse.y);
-    // Clicking (or tapping) her also tells more, once she's said hi
-    scene.addEventListener("click", e => { if (onAvatar(e.clientX, e.clientY)) tellMore(); });
+    // Clicking (or tapping) her makes her hop, and the first time also tells more, once she's said hi
+    scene.addEventListener("click", e => { if (onAvatar(e.clientX, e.clientY)) { hop(); tellMore(); } });
 
     // Her cockatiel. It flies in after her, lands beside her, then walks a step behind at her pace; if it
     // ever falls too far back it flies to catch up. It never walks in front of her: when she
@@ -755,7 +762,7 @@ function goTo(page) {
         placeBubble();
         movePet(dt);
         const hovering = overAvatar();
-        scene.style.cursor = hovering && mode === "player" && !told ? "pointer" : "";  // she's clickable
+        scene.style.cursor = hovering && mode === "player" ? "pointer" : "";  // she's clickable
         requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
