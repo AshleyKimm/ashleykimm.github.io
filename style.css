@@ -146,7 +146,7 @@ h1, h2, h3 { font-weight: normal; margin: 0; line-height: 1.1; }
     pointer-events: none; will-change: transform;
 }
 .walker img { display: block; width: 100%; height: 100%; image-rendering: pixelated; user-select: none; }
-.walker.hop img { animation: hop .5s steps(4); }
+.walker.hop img { animation: hop .3s steps(4, jump-start); }
 @keyframes hop { 50% { transform: translateY(-16px); } }
 @media (max-width: 560px) { .walker { width: 150px; height: 150px; bottom: 125px; } }
 

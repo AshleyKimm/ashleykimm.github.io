@@ -586,7 +586,8 @@ function goTo(page) {
         void el.offsetWidth;          // so a click mid-hop starts a new one
         el.classList.add("hop");
     }
-    clickMe.addEventListener("click", e => { e.stopPropagation(); hop(); tellMore(); });
+    clickMe.addEventListener("pointerdown", e => { e.stopPropagation(); if (e.button === 0) hop(); });
+    clickMe.addEventListener("click", e => { e.stopPropagation(); if (!e.detail) hop(); tellMore(); });   // no detail: pressed with the keyboard
 
     function startIntro() {
         if (mode !== "waiting") return;
@@ -633,8 +634,10 @@ function goTo(page) {
                py > r.top + r.height * .12 && py < r.bottom - r.height * .06;
     };
     const overAvatar = () => !!mouse && onAvatar(mouse.x, mouse.y);
-    // Clicking (or tapping) her makes her hop, and the first time also tells more, once she's said hi
-    scene.addEventListener("click", e => { if (onAvatar(e.clientX, e.clientY)) { hop(); tellMore(); } });
+    // Clicking (or tapping) her makes her hop, right as the button goes down so it feels instant.
+    // The first click also tells more, once she's said hi.
+    scene.addEventListener("pointerdown", e => { if (e.button === 0 && onAvatar(e.clientX, e.clientY)) hop(); });
+    scene.addEventListener("click", e => { if (onAvatar(e.clientX, e.clientY)) tellMore(); });
 
     // Her cockatiel. It flies in after her, lands beside her, then walks a step behind at her pace; if it
     // ever falls too far back it flies to catch up. It never walks in front of her: when she
@@ -659,8 +662,10 @@ function goTo(page) {
     pet.emote.className = "emote";
     pet.emote.setAttribute("aria-hidden", "true");
     pet.el.after(pet.emote);
+    const behindHer = () => Math.abs(pet.x - x - W() / 2) < W() * 0.2;    // hidden behind her: that click is for her
+    pet.el.addEventListener("pointerdown", e => { if (!behindHer()) e.stopPropagation(); });   // she doesn't hop for the bird's clicks
     pet.el.addEventListener("click", e => {
-        if (Math.abs(pet.x - x - W() / 2) < W() * 0.2) return;   // hidden behind her: that click is for her
+        if (behindHer()) return;
         e.stopPropagation();
         const names = Object.keys(EMOTES).filter(n => n !== pet.feeling);
         pet.feeling = names[Math.floor(Math.random() * names.length)];
