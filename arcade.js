@@ -35,19 +35,11 @@ window.ARCADE = [
         aspect: "16 / 10"             // a window that scrolls inside, instead of the whole page's height
     },
     {
-        repo: "cooks",                // a second widget for the same project
-        title: "Food Type Quiz",
-        url: "https://ashleykimm.github.io/cooks/food-type/",
-        description: "12 quick questions, 4 letters, 16 food types. Part of Cooks.",
-        after: "cooks",               // right below the Cooks widget
-        aspect: "4 / 5"
-    },
-    {
         repo: "roomies",
         title: "Roomies",
         url: "https://ashleykimm.github.io/roomies/",
         description: "Chores, notes, groceries and rent for roommates. Opens with sample roommates to try.",
-        after: "cooks",               // below the Cooks widgets
+        after: "cooks",               // below the Cooks widget
         aspect: "16 / 10"
     },
     // {
