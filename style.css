@@ -305,8 +305,8 @@ section h2 {
 .journal { padding: 20px 24px; }
 .journal > ul { list-style: none; margin: 0; padding: 0; }
 .journal > ul > li { display: flex; gap: 20px; align-items: flex-start; padding: 16px 0; }
-/* Company logos: 24x24 pixel art shown at 3x, in the site's notched pixel frame */
-.logo-tile { width: 72px; height: 72px; flex: none; margin: 4px; image-rendering: pixelated; box-shadow: var(--notch); }
+/* Company logos: 24x24 pixel art shown at 60px (48px on phones), in the site's notched pixel frame */
+.logo-tile { width: 60px; height: 60px; flex: none; margin: 4px; image-rendering: pixelated; box-shadow: var(--notch); }
 .journal > ul > li + li { border-top: 4px dotted var(--paper-shade); }
 .journal h3 { font-size: 30px; }
 .journal p { margin: 0; color: var(--muted); }
@@ -316,6 +316,12 @@ section h2 {
 .role-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
 .journal .role-title { color: var(--ink); }
 .dates { color: var(--muted); }
+/* The dates sit on the company's line. An earlier role at the same company keeps its dates on its own line;
+   so do phones, where a company name and its dates don't fit side by side. */
+@media (min-width: 561px) {
+    .job { position: relative; }
+    .job > h3 + .role .dates { position: absolute; top: 7px; right: 0; }
+}
 .tools { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; }
 .tools li { padding: 0 8px 2px; color: var(--ink); background: var(--paper-shade); }
 
