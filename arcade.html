@@ -25,10 +25,19 @@
             try { t = localStorage.getItem("theme"); } catch (e) {}
             if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
             document.documentElement.dataset.theme = t;
+            // Coming down from Home: show only the dirt until common.js has lined the ground up, so the page never flashes at its top
+            try {
+                if (sessionStorage.getItem("enter") === "down") {
+                    document.documentElement.classList.add("entering");
+                    setTimeout(() => document.documentElement.classList.remove("entering"), 3000);  // just in case
+                }
+            } catch (e) {}
         })();
     </script>
     <script src="season.js"></script>
+    <link rel="preload" href="munro.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="style.css">
+    <link rel="expect" href="#lined-up" blocking="render"> <!-- first paint waits for common.js, so the slide from Home starts in the right place -->
 </head>
 
 <body data-page="arcade">
@@ -44,7 +53,6 @@
             <div class="sign-col">
                 <div class="sign">
                     <h1>Arcade</h1>
-                    <p>Playable demos of my projects. Pick one and try it right here!</p>
                 </div>
                 <div class="posts" aria-hidden="true"></div>
             </div>
@@ -62,6 +70,7 @@
 
     <script src="arcade.js"></script>
     <script src="common.js"></script>
+    <i id="lined-up" hidden></i>
     <script>
         let DEMOS = [];
         const youtubeId = u => (String(u).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/) || [])[1];

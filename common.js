@@ -325,7 +325,7 @@ const SOCIALS = [
 // and its panels rise into view.
 // Browsers with cross-page View Transitions (Chrome, Edge, Safari 18.2+) animate both pages together
 // with no gap in between (see style.css); other browsers get a slide-out here and a rise-in there.
-const PAGE_TRANSITIONS = typeof CSSViewTransitionRule !== "undefined" && location.protocol !== "file:";
+const PAGE_TRANSITIONS = typeof CSSViewTransitionRule !== "undefined";
 function goTo(page) {
     const scene = document.querySelector(".home-scene");
     const ground = scene && scene.querySelector(".ground");
@@ -431,6 +431,7 @@ function goTo(page) {
         scrollTo({ top, behavior: "instant" });
         document.body.classList.add("arrived");                       // cards appear in place, no pop mid-slide
     }
+    root.classList.remove("entering");                                // lined up: show the page (see the <head> script)
     if (!("onpagereveal" in window)) { if (arriving) document.body.classList.add("rising"); return; }
     addEventListener("pagereveal", e => {
         if (!e.viewTransition) { if (arriving) document.body.classList.add("rising"); return; }

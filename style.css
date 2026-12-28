@@ -123,20 +123,28 @@ h1, h2, h3 { font-weight: normal; margin: 0; line-height: 1.1; }
 @keyframes drift { from { transform: translateX(-160px); } to { transform: translateX(100vw); } }
 
 .hero-inner { position: relative; padding-top: 72px; display: flex; flex-direction: column; align-items: center; }
+/* A small wooden sign with just the page's name */
 .sign {
-    width: min(100%, 640px); padding: 24px; text-align: center; color: var(--paper-light);
+    position: relative; padding: 10px 24px 8px; text-align: center; color: var(--paper-light);
     background-color: #8f5622;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' shape-rendering='crispEdges'%3E%3Crect width='32' height='16' fill='%238f5622'/%3E%3Cg fill='%236b3f1a'%3E%3Crect y='7' width='32' height='1'/%3E%3Crect y='15' width='32' height='1'/%3E%3Crect x='12' width='1' height='7'/%3E%3Crect x='26' y='8' width='1' height='7'/%3E%3C/g%3E%3Cg fill='%23a0642c'%3E%3Crect x='3' y='2' width='5' height='1'/%3E%3Crect x='18' y='10' width='4' height='1'/%3E%3C/g%3E%3Cg fill='%237d4a1e'%3E%3Crect x='17' y='4' width='6' height='1'/%3E%3Crect x='5' y='11' width='7' height='1'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 128px 64px;
-    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .2), var(--notch);
-    text-shadow: 2px 2px 0 var(--outline);
+    background-size: 64px 32px;
+    box-shadow: 0 -2px 0 0 var(--outline), 0 2px 0 0 var(--outline), -2px 0 0 0 var(--outline), 2px 0 0 0 var(--outline);
 }
-.sign .eyebrow { color: #ffe9a8; }
-.sign h1 { font-size: 60px; margin: 8px 0 20px; text-shadow: 4px 4px 0 var(--outline); }
-@media (max-width: 520px) { .sign h1 { font-size: 40px; } }
+.sign h1 { font-size: 30px; margin: 0; }
+/* Winter (season.js): snow settled along the top edge, hanging over it in a few places */
+:root[data-season="winter"] .sign::before {
+    --snow: linear-gradient(#f7fbff, #f7fbff);
+    content: ""; position: absolute; left: -4px; right: -4px; top: -8px; height: 16px;
+    background: var(--snow) 50% 0 / calc(100% - 8px) 4px, var(--snow) 0 4px / 100% 4px,
+                var(--snow) 0 8px / 20px 8px, var(--snow) 20px 8px / 12px 4px,
+                var(--snow) 60% 8px / 28px 4px, var(--snow) 100% 8px / 16px 8px;
+    background-repeat: no-repeat;
+}
+@media (max-width: 520px) { .sign h1 { font-size: 20px; } }
 .scene { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: center; gap: 16px; width: 100%; }
 .sign-col { display: flex; flex-direction: column; align-items: center; width: min(100%, 640px); }
-.posts { position: relative; width: 100%; height: 48px; }
+.posts { position: relative; width: 140px; height: 48px; }
 
 /* ---------- Home: the avatar walking along the ground (moved by common.js) ---------- */
 /* The art is drawn in 5px blocks at 250px; 200px (desktop) and 150px (phones) keep every block whole.
@@ -227,8 +235,8 @@ h1, h2, h3 { font-weight: normal; margin: 0; line-height: 1.1; }
     .bubble-hint { display: none; }
 }
 .posts::before, .posts::after {
-    content: ""; position: absolute; top: 4px; bottom: 0; width: 16px;
-    background: #6e4220; box-shadow: inset -4px 0 0 #55310f, var(--notch);
+    content: ""; position: absolute; top: 2px; bottom: 0; width: 8px;
+    background: #6e4220; box-shadow: 2px 0 0 0 var(--outline), -2px 0 0 0 var(--outline);
 }
 .posts::before { left: 20%; }
 .posts::after { right: 20%; }
@@ -308,8 +316,8 @@ section h2 {
 .role-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
 .journal .role-title { color: var(--ink); }
 .dates { color: var(--muted); }
-.tools { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0 4px; padding: 0; }
-.tools li { padding: 0 8px 2px; color: var(--paper-light); background: var(--green-dark); box-shadow: var(--notch); }
+.tools { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; }
+.tools li { padding: 0 8px 2px; color: var(--ink); background: var(--paper-shade); }
 
 /* GitHub player card */
 .gh-profile { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 16px 20px; margin-bottom: 20px; }
@@ -363,9 +371,8 @@ section h2 {
 
 /* ---------- Small hero (arcade page) ---------- */
 .hero.small .hero-inner { padding-top: 48px; }
-.hero.small .sign h1 { margin-bottom: 8px; }
-.hero.small .sign p { margin: 0; }
-.hero.small .posts { height: 40px; }
+.hero.small .posts { height: 32px; }
+.hero.small .cloud.c2 { top: 64px; }   /* a shorter sky here: keep it above the snow */
 
 /* ---------- Arcade widgets ---------- */
 .widgets { display: grid; grid-template-columns: 1fr; gap: 24px; } /* one demo per row */
@@ -524,6 +531,7 @@ a.slot.peek .px { transform: translateY(-3px); }
 /* The home scene slides up until only the ground is left at the top (common.js sets how far)... */
 .home-scene.leaving { transition: transform .9s cubic-bezier(.55, 0, .7, .2); }
 /* ...then the next page opens at its own ground, and its panels rise into view */
+html.entering body { visibility: hidden; }          /* only the dirt shows until the page is lined up */
 body.rising > section { animation: rise-in .8s cubic-bezier(.2, .8, .3, 1) both; }
 @keyframes rise-in { from { transform: translateY(40vh); opacity: 0; } }
 
