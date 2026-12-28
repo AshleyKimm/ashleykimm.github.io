@@ -37,12 +37,7 @@ window.ARCADE = [
         repo: "roomies",
         title: "Roomies",
         url: "https://ashleykimm.github.io/roomies/",
-<<<<<<< Updated upstream
-        description: "Chores, notes, groceries and rent for roommates. Opens with sample roommates to try.",
-=======
         description: "Chores, notes, groceries and rent for roommates. Open the demo account to try it.",
-        after: "cooks",               // below the Cooks widget
->>>>>>> Stashed changes
         aspect: "16 / 10"
     },
     // {
