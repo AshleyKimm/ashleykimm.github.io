@@ -40,6 +40,15 @@ window.ARCADE = [
         description: "Chores, notes, groceries and rent for roommates. Open the demo account to try it.",
         aspect: "16 / 10"
     },
+    {
+        repo: "bitloom",
+        title: "Bitloom",
+        url: "https://ashleykimm.github.io/bitloom/",
+        description: "Turns a circuit written in Verilog into a simulated chip, then runs it. Play Pong or Snake on the chip.",
+        image: "bitloom/cover.png",
+        type: "link",                 // opens in a new tab: it needs a wide window and starts building at once
+        aspect: "16 / 10"
+    },
     // {
     //     repo: "hand-detection",
     //     title: "Hand Detection",
