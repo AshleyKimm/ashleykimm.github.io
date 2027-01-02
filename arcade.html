@@ -87,8 +87,14 @@
 
         const ASPECT_OK = /^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/;
 
-        function stage(d, kind) {
+        // A folder in this site ("personal-website-ios/") opens its index.html by itself online, but not straight from disk
+        function demoUrl(d) {
             const url = safeUrl(String(d.url));
+            return LOCAL && url.endsWith("/") && !/^https?:/i.test(url) ? url + "index.html" : url;
+        }
+
+        function stage(d, kind) {
+            const url = demoUrl(d);
             const name = esc(d.title || d.repo);
             switch (kind) {
                 case "image":
@@ -112,7 +118,7 @@
 
         function widget(d, i) {
             const kind = kindOf(d);
-            const url = safeUrl(String(d.url));
+            const url = demoUrl(d);
             const aspect = ASPECT_OK.test(String(d.aspect || "")) ? `style="aspect-ratio:${d.aspect}"` : "";
             const canFullscreen = kind === "embed" || kind === "youtube" || kind === "video";
             return `
@@ -125,8 +131,9 @@
                     <div class="stage ${d.aspect ? "" : "auto-fit"}" ${aspect}>${stage(d, kind)}</div>
                     <div class="widget-body">
                         ${d.description ? `<p>${esc(d.description)}</p>` : ""}
+                        ${d.claude ? `<ul class="tools"><li>Built with Claude Code</li></ul>` : ""}
                         ${d.repo ? `<div class="demo-actions">
-                            <a class="btn" href="https://github.com/${GH_USER}/${encodeURIComponent(d.repo)}" target="_blank" rel="noopener">View repo</a>
+                            <a class="btn" href="${esc(d.code ? safeUrl(String(d.code)) : `https://github.com/${GH_USER}/${encodeURIComponent(d.repo)}`)}" target="_blank" rel="noopener">View repo</a>
                         </div>` : ""}
                     </div>
                 </article>`;

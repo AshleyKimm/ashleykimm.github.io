@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Ashley's notes</title>
+    <meta name="theme-color" content="#e5e5ea" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
+    <!-- Added to an iPhone's Home Screen, it opens full screen like an app -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Notes">
+    <link rel="icon" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <!-- Apple devices use their own San Francisco font; everything else gets Inter, its closest match -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- iPad-style status bar (big screens only; phones have their own) -->
+    <div class="status" aria-hidden="true">
+        <span id="clock"></span>
+        <span class="status-right">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M1.2 4.2a10.4 10.4 0 0 1 14.6 0M3.9 7a6.6 6.6 0 0 1 9.2 0"/><circle cx="8.5" cy="10" r="1.1" fill="currentColor" stroke="none"/></svg>
+            <span class="battery"><i id="charge"></i></span>
+        </span>
+    </div>
+
+    <!-- The desk: one sticky note per section, plus a blank one to write on -->
+    <main class="desk" id="desk"></main>
+
+    <!-- The sheet that turns from a sticky into the window, and back -->
+    <div class="ghost" id="ghost" aria-hidden="true" hidden></div>
+
+    <!-- The notes window: index tabs on its edge, list on the left, note on the right -->
+    <div class="window" id="window" role="dialog" aria-label="Notes" tabindex="-1" hidden>
+        <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+        <div class="paper" id="paper">
+            <section class="side" id="side">
+                <div class="scroll" id="scroll">
+                    <h1 class="large" id="large"></h1>
+                    <p class="count" id="count"></p>
+                    <nav id="list" aria-label="Notes"></nav>
+                </div>
+                <div class="find">
+                    <label class="search glass">
+                        <svg viewBox="0 0 20 20"><circle cx="8.7" cy="8.7" r="5.7"/><path d="m13 13 4.2 4.2"/></svg>
+                        <input id="search" type="text" inputmode="search" enterkeyhint="search" placeholder="Search" aria-label="Search all notes" autocomplete="off" autocapitalize="off" spellcheck="false">
+                        <button id="clear" type="button" aria-label="Clear search" hidden><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="currentColor" stroke="none"/><path class="cut" d="m7.2 7.2 5.6 5.6m0-5.6-5.6 5.6"/></svg></button>
+                    </label>
+                    <button class="round glass compose" aria-label="Write a note"><svg viewBox="0 0 24 24"><path d="M12.5 4.5H7.2A3.2 3.2 0 0 0 4 7.7v9.1A3.2 3.2 0 0 0 7.2 20h9.1a3.2 3.2 0 0 0 3.2-3.2v-5.3M10 14.2l.5-2.6 8.2-8.2a1.3 1.3 0 0 1 1.9 1.9l-8.2 8.2z"/></svg></button>
+                </div>
+            </section>
+            <article class="note" id="note"></article>
+
+            <div class="dots">
+                <button class="dot close" id="close" aria-label="Close"><svg viewBox="0 0 10 10"><path d="m3 3 4 4m0-4L3 7"/></svg></button>
+                <button class="dot small" id="minimize" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 10 10"><path d="M2.5 5h5"/></svg></button>
+                <button class="dot expand" id="expand" aria-label="Full size"><svg viewBox="0 0 10 10"><path d="M5.2 2.7h2.1v2.1M4.8 7.3H2.7V5.2"/></svg></button>
+            </div>
+            <button class="round glass back" id="back"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button>
+            <div class="inline" id="inline" aria-hidden="true"></div>
+            <div class="actions glass" id="actions">
+                <button id="share" aria-label="Share this note"><svg viewBox="0 0 24 24"><path d="M12 14.5V3.3M8.3 6.7 12 3l3.7 3.7M8.5 9.8H7.2A2.2 2.2 0 0 0 5 12v6.3a2.2 2.2 0 0 0 2.2 2.2h9.6a2.2 2.2 0 0 0 2.2-2.2V12a2.2 2.2 0 0 0-2.2-2.2h-1.3"/></svg></button>
+                <button class="compose" aria-label="Write a note"><svg viewBox="0 0 24 24"><path d="M12.5 4.5H7.2A3.2 3.2 0 0 0 4 7.7v9.1A3.2 3.2 0 0 0 7.2 20h9.1a3.2 3.2 0 0 0 3.2-3.2v-5.3M10 14.2l.5-2.6 8.2-8.2a1.3 1.3 0 0 1 1.9 1.9l-8.2 8.2z"/></svg></button>
+            </div>
+        </div>
+    </div>
+    <!-- iPad home bar: goes back to the desk -->
+    <button class="home" id="home" aria-label="Back to the desk" hidden></button>
+    <div class="toast glass" id="toast" role="status"></div>
+
+    <script src="notes.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

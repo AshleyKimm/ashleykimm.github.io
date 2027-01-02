@@ -84,6 +84,13 @@
         };
         const color = lang => LANG_COLORS[lang] || "#8b8b8b";
         const FALLBACK_COUNT = 6; // shown if nothing is pinned
+        // Shown below the pinned projects (GitHub only allows six pins)
+        const ALSO = [{
+            name: "personal-website-ios",
+            description: "📝 My personal website, designed like the iOS Notes app 📝",
+            html_url: "https://github.com/AshleyKimm/ashleykimm.github.io/tree/main/personal-website-ios",
+            languages: ["JavaScript", "CSS", "HTML"]
+        }];
         const state = { repos: [], pinned: [], demos: [] };
 
         // Year of the oldest project (some repos are older than the GitHub account itself)
@@ -127,7 +134,7 @@
         function featured() {
             const pinned = state.repos.filter(r => rankIn(state.pinned, r.name) !== Infinity)
                 .sort((a, b) => rankIn(state.pinned, a.name) - rankIn(state.pinned, b.name));
-            if (pinned.length) return pinned;
+            if (pinned.length) return [...pinned, ...ALSO.filter(x => !pinned.some(r => r.name === x.name))];
             return [...state.repos].sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at)).slice(0, FALLBACK_COUNT);
         }
 

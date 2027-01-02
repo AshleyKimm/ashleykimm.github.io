@@ -21,6 +21,8 @@
 //   aspect:      (optional) Shape of the demo area, like "4 / 3". Default is "16 / 9".
 //                Games hosted on this site resize to fit automatically.
 //   after:       (optional) Repo name of another demo: this one is shown right below it.
+//   claude:      (optional) true = shows a "Built with Claude Code" tag.
+//   code:        (optional) Link for the "View repo" button, if the project isn't a repo of its own.
 //   type:        (optional) Normally worked out from the url. Set to "link" if the site
 //                doesn't allow being shown inside another page; the widget then opens it in a new tab.
 //
@@ -31,22 +33,34 @@ window.ARCADE = [
         repo: "cooks",
         title: "Cooks",
         url: "https://ashleykimm.github.io/cooks/",
+        claude: true,
         aspect: "16 / 10"             // a window that scrolls inside, instead of the whole page's height
     },
     {
         repo: "roomies",
         title: "Roomies",
         url: "https://ashleykimm.github.io/roomies/",
+        claude: true,
         description: "Chores, notes, groceries and rent for roommates. Open the demo account to try it.",
         aspect: "16 / 10"
     },
     {
         repo: "bitloom",
+        after: "chicken-adventure",   // third in the Arcade
         title: "Bitloom",
         url: "https://ashleykimm.github.io/bitloom/",
+        claude: true,
         description: "Turns a circuit written in Verilog into a simulated chip, then runs it. Play Pong or Snake on the chip.",
         image: "bitloom/cover.png",
         type: "link",                 // opens in a new tab: it needs a wide window and starts building at once
+        aspect: "16 / 10"
+    },
+    {
+        repo: "personal-website-ios",
+        title: "Personal Website, iOS Design",
+        url: "personal-website-ios/",
+        code: "https://github.com/AshleyKimm/ashleykimm.github.io/tree/main/personal-website-ios",
+        claude: true,
         aspect: "16 / 10"
     },
     // {

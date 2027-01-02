@@ -117,8 +117,20 @@ async function loadGitHub() {
     return {
         user,
         repos: repos.filter(r => !r.fork && !r.archived && !HIDDEN.has(r.name.toLowerCase())),
-        pinned: Array.isArray(pinned) ? pinned.map(n => String(n).toLowerCase()) : []
+        pinned: Array.isArray(pinned) ? orderPins(pinned) : []
     };
+}
+
+// Pins shown right after another one, on both Projects and Arcade, whatever their order on GitHub
+const PIN_AFTER = { "chicken-adventure": "minesweeper-qt" };
+function orderPins(pins) {
+    const list = pins.map(n => String(n).toLowerCase());
+    Object.entries(PIN_AFTER).forEach(([name, target]) => {
+        if (!list.includes(name) || !list.includes(target)) return;
+        list.splice(list.indexOf(name), 1);
+        list.splice(list.indexOf(target) + 1, 0, name);
+    });
+    return list;
 }
 
 // Position in the pinned list, or Infinity if not pinned
